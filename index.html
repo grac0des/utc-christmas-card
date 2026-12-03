@@ -290,7 +290,7 @@
   <circle cx="40" cy="19.4" r="4.5" fill="#E4458F"/><circle cx="102" cy="34.1" r="4.5" fill="#7B3FB8"/><circle cx="164" cy="13.4" r="4.5" fill="#FFE2A0"/><circle cx="226" cy="23" r="4.5" fill="#E4458F"/><circle cx="288" cy="13.3" r="4.5" fill="#7B3FB8"/><circle cx="350" cy="34.1" r="4.5" fill="#FFE2A0"/><circle cx="412" cy="19.5" r="4.5" fill="#E4458F"/><circle cx="474" cy="26.4" r="4.5" fill="#7B3FB8"/><circle cx="536" cy="9.1" r="4.5" fill="#FFE2A0"/></svg>
       <h2 id="cardTitle" tabindex="-1">A Christmas thank-you</h2>
       <p>Merry Christmas from all of us at Unicorn TC! Thanks for trusting us to be part of your transactions this year. We’ve loved working alongside you, and we hope you get a few slow mornings and some good time with your favorite people this holiday season.</p>
-      <p class="signoff">With warm wishes,<br><span>Jake and the Unicorn TC team</span></p>
+      <p class="signoff">With warm wishes,<br><span id="signer">Jake, Hannah, Grace and the Unicorn TC team</span></p>
       <div class="again-row"><button type="button" class="again" id="again" hidden>Try another ornament</button></div>
     </article>
   </main>
@@ -312,9 +312,20 @@
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var run = 0;
 
+  // Signed by the coordinator who worked with this agent (?from=hannah|grace|jake).
+  // Only these three are accepted; anything else keeps the all-team signature.
+  var SIGNERS = { hannah: 'Hannah', grace: 'Grace', jake: 'Jake' };
+  var from = '';
+  try { from = (new URLSearchParams(location.search).get('from') || '').toLowerCase(); } catch (e) {}
+  if (!SIGNERS[from]) from = '';
+  if (from) document.getElementById('signer').textContent = SIGNERS[from] + ' and the Unicorn TC team';
+
   function wait(ms) { return new Promise(function (r) { setTimeout(r, reduce ? 0 : ms); }); }
   function setUrl(orn) {
-    try { history.replaceState(null, '', location.pathname + (orn ? '?ornament=' + orn : '') ); } catch (e) {}
+    var q = [];
+    if (orn) q.push('ornament=' + orn);
+    if (from) q.push('from=' + from);
+    try { history.replaceState(null, '', location.pathname + (q.length ? '?' + q.join('&') : '')); } catch (e) {}
   }
   function hang(orn) {
     tree.querySelectorAll('.orn').forEach(function (g) {
